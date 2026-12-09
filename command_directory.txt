@@ -1,0 +1,432 @@
+TERMINAL COMMANDS | WINDOWS POWERSHELL + UBUNTU ON WSL
+======================================================
+
+Use this as a reference. Run individual commands as needed. Some examples
+delete files, install software, change permissions or write to FPGA flash.
+
+01  Shell basics and help              07  Ubuntu packages
+02  Directories and file paths         08  PowerShell, WinGet and WSL
+03  Files and text                     09  USB forwarding and permissions
+04  Variables and executable lookup    10  Git and VS Code
+05  Pipes, redirection and processes   11  Verilator and simulation
+06  Linux permissions                  12  Make, synthesis and programming
+
+01 / SHELL BASICS AND HELP                                        BASH
+----------------------------------------------------------------------
+
+Terminal    Window that displays text and accepts keyboard input.
+Shell       Program that interprets commands. Bash and PowerShell are shells.
+WSL         Windows Subsystem for Linux. Ubuntu runs here on your PC.
+CWD         Current working directory. Relative paths start here.
+Executable  A program or script the operating system can run.
+Process     A running instance of a program.
+Argument    A value supplied to a command, such as a filename.
+Option      An argument controlling behavior, such as -l or --version.
+
+A prompt like jjgam@Harold:~$ indicates your Linux shell. A prompt like
+PS C:\Users\jjgam> indicates PowerShell. Type only what follows the prompt.
+Ubuntu hides every keystroke at password prompts. Type and press Enter.
+
+whoami                     Print the current username.
+hostname                   Print the machine name.
+pwd                        Print the working directory.
+echo "$SHELL"              Show your configured login shell.
+echo "$0"                  Show the current shell or script invocation name.
+history                    List previous Bash commands.
+clear                      Clear the visible terminal.
+exit                       Close this shell or return to the parent shell.
+
+ls --help                  Read command options. Many programs accept --help.
+make --help                Show Make's command options.
+yosys -h                   Show Yosys help.
+man ls                     Open the manual for ls, if installed.
+help cd                    Show Bash help for a shell built-in.
+
+Tab completes names. Up arrow recalls commands. Ctrl+R searches history.
+Ctrl+C interrupts the foreground program. Ctrl+L clears the screen.
+In man or less, use /word to search, n for next match, Space to page, q to quit.
+
+02 / DIRECTORIES AND FILE PATHS                                    BASH
+----------------------------------------------------------------------
+
+ls                         List visible files in the current directory.
+ls -l                      Show permissions, owner, size and modification time.
+ls -a                      Include hidden names beginning with a dot.
+ls -la                     Combine detailed and hidden listings.
+ls -lh                     Display sizes in readable units.
+ls /                       List the Linux filesystem root.
+ls /usr/bin                Explore installed commands.
+ls /etc                    Explore system configuration files.
+cd electronics             Enter a subdirectory called electronics.
+cd ..                      Go up one level.
+cd ../../                  Go up two levels.
+cd ~                       Go to your Linux home directory.
+cd "$HOME"                 Same destination, using a variable.
+cd -                       Return to the previous working directory.
+cd "CSE 2600"              Quote a directory name containing a space.
+cd CSE\ 2600               Alternatively, escape the space with a backslash.
+mkdir electronics          Create a directory.
+mkdir -p ~/fpga/demo       Create missing parent folders as needed.
+
+.           Current directory. For example, code . opens it in VS Code.
+..          Parent directory.
+~           Bash expands this to your home directory when unquoted.
+./program   Run the executable named program in this directory.
+/           Root of an absolute Linux path. Also separates path components.
+
+Windows     C:\Users\jjgam\Documents
+WSL         /mnt/c/Users/jjgam/Documents
+Linux home  /home/jjgam
+
+Example from your earlier project. Adjust if you moved the repo.
+cd "/mnt/c/Users/jjgam/Documents/CSE 2600/hw8/FPGA-Qubit-Project"
+
+/home       Personal directories.       /usr/bin     Installed programs.
+/usr/lib    Libraries.                  /usr/include Development headers.
+/etc        System configuration.       /dev         Device interfaces.
+/opt        Extra software.             /mnt         Mounted filesystems.
+/tmp        Temporary data.             /var         Logs, caches and state.
+
+03 / FILES AND TEXT                                                BASH
+----------------------------------------------------------------------
+
+touch example.sv           Create an empty file or update an existing timestamp.
+cp a.sv b.sv               Copy a.sv to b.sv. Can overwrite the destination.
+mv a.sv b.sv               Move or rename a file. Can overwrite the destination.
+rm example.sv              Delete this file. The shell usually skips the trash.
+cat Makefile               Print a whole text file.
+less build.log             Read a file one screen at a time.
+head -n 20 build.log       Print the first 20 lines.
+tail -n 20 build.log       Print the last 20 lines.
+tail -f build.log          Follow new lines as a file grows. Ctrl+C stops it.
+file /usr/bin/verilator    Identify the file type, such as script or binary.
+nano example.sv            Edit a file. Ctrl+O, Enter saves. Ctrl+X exits.
+grep 'module' top.sv       Print lines containing module.
+grep -in 'error' build.log Ignore case and print matching line numbers.
+wc -l build.log            Count newline characters in a file.
+find . -name '*.sv'        Find SystemVerilog files beneath this directory.
+find . -name Makefile      Find Makefiles in this directory and subdirectories.
+dirname path/to/file.sv    Print the directory portion of a path.
+basename path/to/file.sv   Print the final part of a path.
+
+Locate and enter the manufacturer's LED example from its repository root.
+First check that find returns a path, then run the second command.
+find . -name rgb_blink.v -print -quit
+cd "$(dirname "$(find . -name rgb_blink.v -print -quit)")"
+
+04 / VARIABLES AND EXECUTABLE LOOKUP                               BASH
+----------------------------------------------------------------------
+
+A shell variable stores a value in this shell. Exported variables are inherited
+by newly launched programs. PATH lists directories searched for commands.
+Linux separates PATH entries with colons. Windows uses semicolons.
+
+project_name="Quantum Simulator"    Set a shell variable. No spaces around =.
+echo "$project_name"                Expand the variable and print its value.
+export FPGA_BOARD="UPduino"        Pass the variable to new child processes.
+printenv FPGA_BOARD                Read that exported value.
+printenv                           Show the environment. It can include secrets.
+echo "$HOME"                       Print your home directory.
+echo "$USER"                       Print the USER environment variable.
+echo "$PWD"                        Print the shell's working directory variable.
+echo "$PATH"                       Show directories searched for programs.
+echo "$PATH" | tr ':' '\n'         Print one PATH directory per line.
+which verilator                    Find an external executable on PATH.
+which yosys nextpnr-ice40 icepack iceprog
+                                   Locate the four FPGA tools.
+type -a verilator                  Show all Bash matches, including aliases.
+command -v make                    Show what Bash would use for make.
+/usr/bin/verilator --version       Run a specific executable by absolute path.
+cat ~/.bashrc                      Read interactive Bash startup settings.
+code ~/.bashrc                     Open those settings in VS Code.
+
+Double quotes preserve spaces while expanding $variables and $(commands).
+Single quotes preserve text literally. $(command) inserts command output.
+Example: file "$(which verilator)" inspects the executable found on PATH.
+
+05 / PIPES, REDIRECTION AND PROCESSES                              BASH
+----------------------------------------------------------------------
+
+stdin  (0)   Input to a program. Usually the keyboard.
+stdout (1)   Normal output. Usually the terminal.
+stderr (2)   Errors and diagnostics. Usually the terminal.
+
+ls > files.txt                     Write output, replacing file contents.
+ls >> files.txt                    Append output to the file.
+wc -l < files.txt                  Supply a file as standard input.
+make build > build.log 2>&1        Save stdout and stderr together.
+make build 2>&1 | tee build.log    Show and save both streams.
+make build 2>&1 | grep -i frequency
+                                   Show build lines mentioning frequency.
+ls /usr/bin | grep ice             Pass output to grep to filter names.
+ls /usr/bin | wc -l                Count entries printed by ls.
+make build && make flash           Flash only if the build succeeds.
+make build || echo "Build failed"  Run the second command only on failure.
+sleep 5 &                          Launch a five-second background job.
+jobs                               Show jobs belonging to this shell.
+ps                                 Show processes associated with this terminal.
+ps aux                             Show a broader process list.
+top                                Live process and resource view. Press q to exit.
+echo $?                            Print the previous command's exit status.
+set -o pipefail                    Make a pipeline report upstream failures too.
+
+Exit status 0 normally means success. A nonzero status has a command-specific
+meaning. Bash commonly returns 126 for cannot execute and 127 for command
+not found. Read the first specific error above Make's final error message.
+
+06 / LINUX PERMISSIONS                                             BASH
+----------------------------------------------------------------------
+
+sudo command               Run a command with elevated privileges, usually root.
+ls -l                      Read permissions, owner and group.
+chmod u+x example.sh       Add execute permission for the file owner.
+chmod 755 example.sh       Set owner rwx, group r-x and others r-x.
+./example.sh               Run a local executable script.
+
+Permissions are shown in three groups: owner, group, others.
+r = read (4), w = write (2), x = execute (1). Add values within each group.
+755 = rwxr-xr-x    644 = rw-r--r--    600 = rw-------
+
+07 / UBUNTU PACKAGES                                              BASH
+----------------------------------------------------------------------
+
+APT searches Ubuntu's configured software repositories and resolves package
+dependencies. dpkg records installed packages and the files they own.
+
+sudo apt update                    Refresh package indexes.
+apt search fpga                    Search package names and descriptions.
+apt show yosys                     Read package details.
+apt depends verilator              List dependencies.
+apt policy yosys                   Compare installed and available versions.
+apt list --installed               List installed packages.
+apt list --upgradable              List pending upgrades.
+sudo apt install yosys             Install a package and required dependencies.
+sudo apt upgrade                   Upgrade eligible installed packages.
+sudo apt remove yosys              Uninstall Yosys. Example only.
+dpkg -L fpga-icestorm              List files installed by that package.
+dpkg -L fpga-icestorm | grep /bin/
+                                   Find executables in that package.
+dpkg -S /usr/bin/yosys             Find the package owning a specific file.
+dpkg -S "$(which icepack)"         Find the package providing installed icepack.
+
+Find a package by a filename even before installing that package.
+sudo apt install apt-file
+sudo apt-file update
+apt-file search -x '/bin/icepack$'
+
+One-time setup for the FPGA tools in Ubuntu.
+sudo apt update
+sudo apt install verilator build-essential yosys nextpnr-ice40 fpga-icestorm make git usbutils
+
+Other package managers you may encounter
+pip install numpy                  Install a Python package in your active environment.
+npm install express                Install a JavaScript dependency in a project.
+conda install scipy                Install a package into a Conda environment.
+cargo install ripgrep              Build and install a Rust command-line tool.
+brew install git                   Homebrew on macOS or Linux.
+sudo pacman -S git                 Pacman on Arch Linux.
+sudo dnf install git               DNF on Fedora.
+choco install git                  Chocolatey on Windows.
+
+08 / WINDOWS POWERSHELL, WINGET AND WSL                     POWERSHELL
+----------------------------------------------------------------------
+
+Get-Location                       Show the current Windows directory.
+Get-ChildItem                      List its contents.
+Get-ChildItem test.sv              Check for test.sv. CMD equivalent: dir test.sv
+Get-Command usbipd                 Locate the Windows program or command.
+$env:Path -split ';'               Print Windows PATH entries one per line.
+
+Examples from the earlier Windows software searches
+winget search vscode
+winget search ltspice
+winget search matlab
+winget search oscilloscope
+winget search fpga
+winget show --id Microsoft.VisualStudioCode --exact
+winget install --id Microsoft.VisualStudioCode --exact
+
+WinGet searches a catalog, downloads an installer and runs it. Search for a
+name first. Copy the ID from the results for an exact match.
+
+winget search usbipd               Find matching packages and their IDs.
+winget search KiCad                Search for another application.
+winget show --id dorssel.usbipd-win --exact
+                                   Inspect installer details.
+winget list                        List recognized installed programs.
+winget list --id dorssel.usbipd-win --exact
+                                   Check your USB forwarding installation.
+winget source list                 Show software catalogs.
+winget upgrade                     Show available upgrades.
+winget upgrade --all               Install eligible upgrades for all packages.
+winget uninstall --id PACKAGE_ID --exact
+                                   Replace PACKAGE_ID with the app to remove.
+
+One-time setup. Run WSL installation in administrator PowerShell.
+wsl --install -d Ubuntu
+winget install --interactive --exact dorssel.usbipd-win
+
+wsl --list --verbose               Show installed distributions and WSL versions.
+wsl -d Ubuntu -u jjgam             Enter your Ubuntu shell as jjgam.
+wsl --update                       Update WSL.
+
+When a newly installed command cannot be found, open a fresh PowerShell
+window. Restart VS Code if its integrated terminal inherited an older PATH.
+
+09 / USB FORWARDING AND PERMISSIONS                   POWERSHELL + BASH
+----------------------------------------------------------------------
+
+Keep Ubuntu open. Your previous bus ID was 2-5. Check the current ID before
+using it. VID:PID 0403:6014 identifies the FTDI interface used on your board.
+
+WINDOWS POWERSHELL
+usbipd --version                   Print USBIPD version.
+usbipd list                        List bus IDs and sharing states.
+usbipd bind --busid 2-5            Share device. Administrator, usually once.
+usbipd attach --wsl --busid 2-5    Attach a shared device to running WSL 2.
+usbipd detach --busid 2-5          Return the device to Windows.
+
+Not shared -> bind first. Shared -> attach. Attached -> check Linux.
+After unplugging or restarting WSL, check the ID and attach again.
+
+UBUNTU BASH
+lsusb                              List USB devices visible to Linux.
+lsusb -d 0403:6014                 Filter for the FPGA's FTDI interface.
+iceprog -t                         Read flash ID without writing a bitstream.
+sudo iceprog -t                    Compare elevated access if the first test fails.
+
+If only sudo succeeds, inspect your existing udev rule. This was your one-time
+permission fix for the Linux account jjgam.
+cat /etc/udev/rules.d/99-upduino.rules
+sudo nano /etc/udev/rules.d/99-upduino.rules
+
+Rule file contents, on ONE line. This matches all devices with this VID/PID.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0403", ATTR{idProduct}=="6014", OWNER="jjgam", MODE="0600"
+
+sudo udevadm control --reload-rules    Reload device rules.
+sudo service udev restart              Fallback if the udev daemon is unavailable.
+
+After changing the rule, detach and attach from PowerShell. Retry iceprog -t
+in Ubuntu. Your existing rule normally persists across restarts.
+
+10 / GIT AND VS CODE                                               BASH
+----------------------------------------------------------------------
+
+mkdir -p ~/fpga                   Create a workspace with a space-free path.
+cd ~/fpga                         Enter it.
+git clone REPO_URL                Replace REPO_URL with a repository URL.
+git clone https://github.com/tinyvision-ai-inc/UPduino-v3.0.git
+                                  Clone the manufacturer's examples.
+code .                            Open the working directory in VS Code.
+git status                        Check the branch and changed files.
+git diff                          Review unstaged changes to tracked files.
+git add hadamard.sv               Stage this specific file.
+git diff --cached                 Review staged changes before committing.
+git commit -m "Update Hadamard"   Record staged changes locally.
+git push                          Publish commits to the configured remote.
+
+11 / VERILATOR AND SIMULATION                                      BASH
+----------------------------------------------------------------------
+
+Verilator checks SystemVerilog and builds an executable model. A testbench
+drives inputs and checks outputs. Run these from the folder with the sources.
+
+verilator --version                    Check installed simulator version.
+verilator --lint-only phase.sv         Check one self-contained module.
+verilator --lint-only hadamard.sv      Check Hadamard syntax and widths.
+verilator --lint-only quantum_register.sv
+                                       Check your state register.
+verilator --binary --top-module test test.sv
+                                       Build the original hello-world test.
+./obj_dir/Vtest                        Run its default executable.
+
+For paths containing spaces such as CSE 2600, keep the simulation build
+directory under your Ubuntu home folder. Run from the folder with test.sv.
+mkdir -p ~/verilator-build/FPGA-Qubit-Project
+verilator --binary --top-module test --Mdir ~/verilator-build/FPGA-Qubit-Project test.sv
+~/verilator-build/FPGA-Qubit-Project/Vtest
+
+Standalone Hadamard test, run beside hadamard.sv and tb_hadamard.sv.
+mkdir -p ~/verilator-build/hadamard
+verilator --binary --top-module tb_hadamard --Mdir ~/verilator-build/hadamard hadamard.sv tb_hadamard.sv
+~/verilator-build/hadamard/Vtb_hadamard
+
+--binary       Build a simulation executable.
+--top-module   Name of the module that drives the simulation.
+--Mdir         Directory for generated C++ files and executable.
+--lint-only    Check the design without building a simulation executable.
+-Wno-WIDTHEXPAND  Suppress implicit widening diagnostics. Omit for normal checks.
+
+12 / MAKE, SYNTHESIS AND PROGRAMMING                               BASH
+----------------------------------------------------------------------
+
+From the repo root, enter the folder containing the Makefile you want.
+cd qubit-demo                      Integrated project.
+cd tm1638-test                     Earlier panel test, also from the repo root.
+pwd                                Confirm the working directory.
+ls -l Makefile                     Confirm the Makefile exists here.
+
+Run inside qubit-demo. Choose the command you need.
+make -n build                      Preview build recipes without running them.
+make -Bn build                     Preview all recipes even if up to date.
+make sim                           Run controller and Hadamard tests.
+make build                         Build build/top.bin without flashing.
+make -B build                      Force a full rebuild.
+make flash                         Rebuild as needed and replace board flash.
+iceprog build/top.bin              Flash your existing local build directly.
+iceprog prebuilt/qubit-demo.bin    Flash the supplied demo image directly.
+iceprog prebuilt/tm1638-test.bin   Earlier panel image, from tm1638-test only.
+make -C qubit-demo build           Build from the parent directory.
+make -C tm1638-test build          Build the earlier panel test from its parent.
+
+A Make target is the requested output or action. A prerequisite is a file or
+target it depends on. A recipe contains commands that produce the target.
+$@ = target name, $< = first prerequisite, $^ = all distinct prerequisites.
+A .PHONY target represents an action. Your Makefile defines build and flash
+as actions. The generated files beneath build/ still use timestamp checks.
+
+Check tools and resource counts.
+yosys -V
+nextpnr-ice40 --version
+yosys -p "read_verilog -sv CNOT.sv; synth_ice40 -top CNOT; stat"
+yosys -p "read_verilog -sv phase.sv; synth_ice40 -top phase; stat"
+yosys -p "read_verilog -sv hadamard.sv; synth_ice40 -dsp -top hadamard; stat"
+yosys -p "read_verilog -sv probability.sv; synth_ice40 -dsp -top probability; stat"
+
+Earlier standalone examples
+make                               Run the default target in the current Makefile.
+ls -lh rgb_blink.bin               Check the vendor blink example's bitstream.
+iceprog rgb_blink.bin              Program that image from its example directory.
+verilator --binary --top-module test test.sv basis_match.sv
+                                   Build the earlier two-file example, if present.
+
+Manual equivalent of the integrated build, from qubit-demo. Run each stage
+only if the preceding one succeeded. Stop before iceprog to build only.
+mkdir -p build
+yosys -p 'read_verilog -sv top.sv ledandkey.sv top_controller.sv quantum_register.sv hadamard.sv phase.sv CNOT.sv probability.sv measurement.sv 7_seg_prob_display.sv; synth_ice40 -top top -dsp -spram -json build/top.json'
+nextpnr-ice40 --up5k --package sg48 --freq 6 --pcf pins.pcf --json build/top.json --asc build/top.asc
+icepack build/top.asc build/top.bin
+iceprog build/top.bin
+
+Yosys        Synthesis converts HDL to a network of FPGA components.
+top.json     The synthesized netlist.
+nextpnr      Places components, routes signals and checks timing.
+pins.pcf     FPGA pin constraints. Clock 25, data 26, strobe 23 for your TM1638.
+--freq 6     6 MHz timing target. The oscillator in top.sv sets the clock.
+top.asc      Text representation of the placed and routed configuration.
+icepack      Converts that configuration to a binary bitstream.
+top.bin      FPGA configuration image.
+iceprog      Programs the board's configuration flash over USB.
+SB_LUT4      Four-input lookup table for Boolean logic.
+SB_CARRY     Carry-chain primitive for arithmetic.
+SB_MAC16     Dedicated arithmetic block. The UP5K has eight DSP sites.
+BEL          Physical site for a hardware primitive.
+
+QUICK DIAGNOSIS
+No rule to make target       Check pwd, ls and the selected Makefile.
+Command not found            Check which or Get-Command in the correct shell.
+Path contains spaces         Quote names and use a space-free Verilator --Mdir.
+Cannot find FTDI device      Check usbipd list, lsusb and iceprog -t in order.
+No BELs for ICESTORM_DSP     Check the complete design's DSP count. Use the
+                             corrected shared-multiplier hadamard.sv and
+                             run make -B build. The UP5K has eight sites.

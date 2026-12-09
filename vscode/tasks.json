@@ -1,0 +1,172 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "FPGA Image Server",
+            "type": "shell",
+            "command": "node server.js ${workspaceFolder}/images",
+            "options": {
+                "cwd": "/opt/fpgaprog",
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "revealProblems": "onProblem",
+                "focus": false,
+                "panel": "dedicated",
+                "showReuseMessage": true,
+                "clear": true,
+            },
+        },
+        {
+            "label": "2.0 Complete questions.md",
+            "type": "shell",
+            "command": "code ${workspaceFolder}//questions.md",
+        },
+        {
+            "label": "1.1 Edit alu.sv",
+            "type": "shell",
+            "command": "code ${workspaceFolder}/alu/alu.sv",
+        },
+        {
+            "label": "1.2 Simulate alu.sv",
+            "type": "shell",
+            "command": "${workspaceFolder}/.devcontainer/makehdl products/alu.rtl.json",
+            "options": {
+                "cwd": "${workspaceFolder}/alu",
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "revealProblems": "onProblem",
+                "focus": false,
+                "panel": "dedicated",
+                "showReuseMessage": true,
+                "clear": true,
+            },
+            "problemMatcher": {
+                "base": "$yosys",
+                "owner": "alu: simulate",
+                "fileLocation": [
+                    "relative",
+                    "${workspaceFolder}/alu",
+                ],
+            },
+        },
+        {
+            "label": "1.3 alu32 testbench verification",
+            "type": "shell",
+            "command": "${workspaceFolder}/.devcontainer/makehdl products/alu32_tb.vcd",
+            "options": {
+                "cwd": "${workspaceFolder}/alu",
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "revealProblems": "onProblem",
+                "focus": false,
+                "panel": "dedicated",
+                "showReuseMessage": true,
+                "clear": true,
+            },
+            "problemMatcher": {
+                "base": "$vvp",
+                "owner": "alu32_tb: testbench",
+                "fileLocation": [
+                    "relative",
+                    "${workspaceFolder}/alu",
+                ],
+            },
+        },
+        {
+            "label": "1.4 alu4 testbench verification",
+            "type": "shell",
+            "command": "${workspaceFolder}/.devcontainer/makehdl products/alu4_tb.vcd",
+            "options": {
+                "cwd": "${workspaceFolder}/alu",
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "revealProblems": "onProblem",
+                "focus": false,
+                "panel": "dedicated",
+                "showReuseMessage": true,
+                "clear": true,
+            },
+            "problemMatcher": {
+                "base": "$vvp",
+                "owner": "alu4_tb: testbench",
+                "fileLocation": [
+                    "relative",
+                    "${workspaceFolder}/alu",
+                ],
+            },
+        },
+        {
+            "label": "1.5 alu bitstream",
+            "type": "shell",
+            "command": "${workspaceFolder}/.devcontainer/makehdl products/alu.bin",
+            "options": {
+                "cwd": "${workspaceFolder}/alu",
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "revealProblems": "onProblem",
+                "focus": false,
+                "panel": "dedicated",
+                "showReuseMessage": true,
+                "clear": true,
+            },
+            "problemMatcher": {
+                "base": "$yosys",
+                "owner": "alu: image",
+                "fileLocation": [
+                    "relative",
+                    "${workspaceFolder}/alu",
+                ],
+            },
+        },
+        {
+            "label": "1.6 Edit register_file.sv",
+            "type": "shell",
+            "command": "code ${workspaceFolder}/alu/register_file.sv",
+        },
+        {
+            "label": "1.7 calculator bitstream",
+            "type": "shell",
+            "command": "${workspaceFolder}/.devcontainer/makehdl products/calculator.bin",
+            "options": {
+                "cwd": "${workspaceFolder}/alu",
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "revealProblems": "onProblem",
+                "focus": false,
+                "panel": "dedicated",
+                "showReuseMessage": true,
+                "clear": true,
+            },
+            "problemMatcher": {
+                "base": "$yosys",
+                "owner": "calculator: image",
+                "fileLocation": [
+                    "relative",
+                    "${workspaceFolder}/alu",
+                ],
+            },
+        },
+        {
+            "label": "2.2 Edit alu_top.sv",
+            "type": "shell",
+            "command": "code ${workspaceFolder}/alu/alu_top.sv",
+        },
+        {
+            "label": "2.3 Edit calculator_top.sv",
+            "type": "shell",
+            "command": "code ${workspaceFolder}/alu/calculator_top.sv",
+        },
+    ],
+}
